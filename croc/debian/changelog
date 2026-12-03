@@ -1,3 +1,9 @@
+croc (11.6.8-1) unstable; urgency=medium
+
+  * New upstream release
+
+ -- pkg.haus archive <archive@pkg.haus>  Thu, 03 Dec 2026 07:15:04 +0000
+
 croc (11.6.7-1) unstable; urgency=medium
 
   * New upstream release
