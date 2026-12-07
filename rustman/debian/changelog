@@ -1,3 +1,9 @@
+rustman (0.4.1~dev.53-1) unstable; urgency=medium
+
+  * New upstream release
+
+ -- pkg.haus archive <archive@pkg.haus>  Mon, 07 Dec 2026 08:14:17 +0000
+
 rustman (0.4.0~dev.52-1) unstable; urgency=medium
 
   * Initial release.
