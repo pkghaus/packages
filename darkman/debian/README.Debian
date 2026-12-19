@@ -1,0 +1,26 @@
+darkman for Debian
+------------------
+
+The user service is installed but not enabled, as upstream ships it: darkman
+runs the scripts in ~/.local/share/darkman/ on every transition. Enable it per
+user:
+
+  systemctl --user enable --now darkman.service
+
+darkman needs a location to switch on its own: lat and lng in
+~/.config/darkman/config.yaml, or usegeoclue: true with geoclue-2.0 installed.
+darkman.conf(5) lists the keys.
+
+Applications read the mode through xdg-desktop-portal. darkman's portal file
+declares it for sway only, so on any other desktop route the Settings interface
+to it yourself. On i3, for example, ~/.config/xdg-desktop-portal/i3-portals.conf:
+
+  [preferred]
+  org.freedesktop.impl.portal.Settings=darkman;gtk
+
+then restart xdg-desktop-portal.service. The file is named after
+$XDG_CURRENT_DESKTOP in lower case; portals.conf(5) describes the format.
+
+Upstream's example scripts are in /usr/share/doc/darkman/examples/.
+
+ -- pkg.haus archive <archive@pkg.haus>

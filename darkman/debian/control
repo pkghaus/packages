@@ -1,0 +1,27 @@
+Source: darkman
+Section: utils
+Priority: optional
+Maintainer: pkg.haus archive <archive@pkg.haus>
+Build-Depends:
+ debhelper-compat (= 13),
+ golang-go,
+Rules-Requires-Root: no
+Standards-Version: 4.7.2.0
+Homepage: https://darkman.whynothugo.nl/
+
+Package: darkman
+Architecture: any
+Depends:
+ default-dbus-session-bus | dbus-session-bus,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ xdg-desktop-portal,
+Suggests:
+ geoclue-2.0,
+Description: framework for dark-mode and light-mode transitions
+ darkman switches between light and dark mode at sunrise and sundown, for a
+ configured location or one resolved through geoclue. It publishes the mode
+ as the XDG desktop portal's colour-scheme setting, which GTK4, libadwaita
+ and Firefox follow, and runs user scripts on every transition to switch
+ anything else.
