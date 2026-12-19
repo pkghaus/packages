@@ -68,6 +68,10 @@ upstream_cause() {
 # so it resolves through the tag-list fallback) and codeberg.org/fairyglade/ly
 # (200, tag_name v1.4.1).
 #
+# GitLab is not GitHub-shaped, so its path differs (latest_release_path); the
+# body, a release with tag_name, and the 404 for "none" are the same. Its 403
+# is handled in _api_once.
+#
 # An unknown host is a hard failure rather than a guess at GitHub's API: a
 # wrong base URL would 404 on every path, which this file is careful to read as
 # "absent" rather than "could not ask", and that would report a package as
@@ -76,9 +80,22 @@ forge_api_base() {
     case "$1" in
         github.com)   printf 'https://api.github.com' ;;
         codeberg.org) printf 'https://codeberg.org/api/v1' ;;
+        gitlab.com)   printf 'https://gitlab.com/api/v4' ;;
         *)            printf 'upstream: unknown forge host %s\n' "$1" >&2
                       upstream_cause "unknown forge host $1"
                       return 1 ;;
+    esac
+}
+
+# The API path of a project's newest release. GitLab names the project by its
+# URL-encoded path and answers releases/permalink/latest with a 302 to the
+# release itself, which curl -L follows. Captured 2026-12-19:
+# gitlab-org/gitlab-runner 200 tag_name v19.5.6; gnachman/iterm2, which
+# publishes none, 404 {"message":"404 Not Found"}.
+latest_release_path() {
+    case "$2" in
+        gitlab.com) printf 'projects/%s/releases/permalink/latest' "${1//\//%2F}" ;;
+        *)          printf 'repos/%s/releases/latest' "$1" ;;
     esac
 }
 
@@ -158,6 +175,14 @@ _api_once() {
 
     status="${body##*$'\n'}"
     body="${body%$'\n'*}"
+    # GitLab answers 403 with its own JSON when a project's Releases feature is
+    # not public (WhyNotHugo/darkman, captured 2026-12-19). That lasts as long
+    # as having no releases, so it is absent too; any other 403, such as a
+    # Cloudflare challenge page, is "could not ask".
+    if [ "$host" = gitlab.com ] && [ "$status" = 403 ] \
+        && [ "$body" = '{"message":"403 Forbidden"}' ]; then
+        return 3
+    fi
     case "$status" in
         2??) printf '%s' "$body"; return 0 ;;
         404) return 3 ;;
@@ -207,7 +232,7 @@ upstream_tags() {
 latest_tag() {
     local repo="$1" host="${2:-github.com}" body tag rc
 
-    body="$(api "repos/$repo/releases/latest" "$host")" && rc=0 || rc=$?
+    body="$(api "$(latest_release_path "$repo" "$host")" "$host")" && rc=0 || rc=$?
     case "$rc" in
         0)
             # Without jq the parse would be empty and silently fall through

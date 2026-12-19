@@ -27,7 +27,7 @@ fail=0
 # The count goes through a file because a variable incremented in a subshell
 # never reaches this scope; traps reset in subshells, so the cleanup fires once.
 # Update the number deliberately: that edit is someone noticing it moved.
-EXPECTED_ASSERTIONS=255
+EXPECTED_ASSERTIONS=272
 TALLY="$(mktemp)"
 trap 'rm -f "$TALLY"' EXIT
 
@@ -429,6 +429,67 @@ FAKE
       eq "  and the tag list was not consulted" "0" "$(grep -c 'ls-remote' "$log")"
     )
 
+    # --- GitLab -----------------------------------------------------------
+    # Not GitHub-shaped: the project is one URL-encoded path segment and the
+    # newest release is releases/permalink/latest. Answers captured 2026-12-19:
+    # gitlab-org/gitlab-runner 200 tag_name v19.5.6, gnachman/iterm2 (no
+    # releases) 404 {"message":"404 Not Found"}, WhyNotHugo/darkman (Releases
+    # not public) 403 {"message":"403 Forbidden"}.
+    : > "$log"
+    ( unset API_BASE
+      GIT_FAIL=0 GIT_REFS="$(printf 'a\trefs/tags/v2.3.0\nb\trefs/tags/v2.3.1\n')"
+      export GIT_FAIL GIT_REFS
+
+      out="$(CURL_STATUS=200 CURL_BODY='{"tag_name":"v19.5.6"}' \
+             latest_tag gitlab-org/gitlab-runner gitlab.com)"
+      eq "a GitLab release resolves from releases/permalink/latest" "v19.5.6" "$out"
+      eq "  the API call went to the GitLab base, project path encoded" "1" \
+         "$(grep -c 'curl https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab-runner/releases/permalink/latest' "$log")"
+      eq "  gh was NOT asked (it speaks GitHub only)" "0" "$(grep -c '^api ' "$log")"
+      eq "  and the tag list was not consulted" "0" "$(grep -c 'ls-remote' "$log")"
+
+      : > "$log"
+      eq "a GitLab project with no releases resolves from its tag list" "v2.3.1" \
+         "$(CURL_STATUS=404 CURL_BODY='{"message":"404 Not Found"}' \
+            latest_tag gnachman/iterm2 gitlab.com)"
+      eq "  the clone URL followed the host" "1" \
+         "$(grep -c 'ls-remote --tags https://gitlab.com/gnachman/iterm2' "$log")"
+
+      : > "$log"; : > "$UPSTREAM_CAUSE_FILE"
+      eq "a GitLab project whose Releases are not public resolves from its tag list" "v2.3.1" \
+         "$(CURL_STATUS=403 CURL_BODY='{"message":"403 Forbidden"}' \
+            latest_tag WhyNotHugo/darkman gitlab.com)"
+      eq "  and writes no cause: it is an answer" "" "$(cat "$UPSTREAM_CAUSE_FILE")"
+
+      # Only GitLab's own refusal means that. A challenge page in front of the
+      # API is a 403 too, and reading it as "no releases" would let the tag
+      # list answer a question the releases endpoint was never asked.
+      : > "$log"; : > "$UPSTREAM_CAUSE_FILE"
+      out="$(CURL_STATUS=403 CURL_BODY='<!DOCTYPE html><title>Just a moment...</title>' \
+             latest_tag WhyNotHugo/darkman gitlab.com 2>/dev/null)" && rc=0 || rc=$?
+      eq "any other GitLab 403 is a failure, not an absence" "1" "$rc"
+      eq "  and yields no tag" "" "$out"
+      eq "  and the tag list was not consulted" "0" "$(grep -c 'ls-remote' "$log")"
+      eq "  and the cause names the status" "gitlab.com answered HTTP 403" \
+         "$(cat "$UPSTREAM_CAUSE_FILE")"
+
+      # Codeberg's lesson: CI's GitHub token must not travel to another forge.
+      : > "$log"
+      eq "a GitLab lookup with GH_TOKEN set still resolves" "v2.3.1" \
+         "$(GH_TOKEN=ghs_test CURL_STATUS=404 CURL_BODY='{"message":"404 Not Found"}' \
+            latest_tag gnachman/iterm2 gitlab.com 2>/dev/null)"
+      eq "  and sent GitLab no token" "0" "$(grep -c '^auth ' "$log")"
+
+      # A 404 for a project that does not exist is still absent here, as on the
+      # other forges; ls-remote is what then fails, and says so.
+      : > "$UPSTREAM_CAUSE_FILE"
+      out="$(GIT_FAIL=1 CURL_STATUS=404 CURL_BODY='{"message":"404 Project Not Found"}' \
+             latest_tag no-such/project gitlab.com 2>/dev/null)" && rc=0 || rc=$?
+      eq "a GitLab project that does not exist fails at the tag list" "1" "$rc"
+      eq "  and the cause says so" "could not read the tag list from gitlab.com" \
+         "$(cat "$UPSTREAM_CAUSE_FILE")"
+    )
+
     # The default is unchanged, which is what keeps every existing caller and
     # every test above honest.
     : > "$log"
@@ -448,6 +509,7 @@ FAKE
 
     eq "github.com maps to the API host" "https://api.github.com" "$(forge_api_base github.com)"
     eq "codeberg.org maps to its Forgejo base" "https://codeberg.org/api/v1" "$(forge_api_base codeberg.org)"
+    eq "gitlab.com maps to its API base" "https://gitlab.com/api/v4" "$(forge_api_base gitlab.com)"
 
     # Peel lines are the dereferenced commits of annotated tags. Left in they
     # duplicate every annotated tag, and `v2.0.0^{}` sorts above `v2.0.0`.
