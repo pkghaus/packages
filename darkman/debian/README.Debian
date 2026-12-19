@@ -13,13 +13,26 @@ darkman.conf(5) lists the keys.
 
 Applications read the mode through xdg-desktop-portal. darkman's portal file
 declares it for sway only, so on any other desktop route the Settings interface
-to it yourself. On i3, for example, ~/.config/xdg-desktop-portal/i3-portals.conf:
+to it yourself. On i3, for example, put this in
+~/.config/xdg-desktop-portal/i3-portals.conf:
 
   [preferred]
   org.freedesktop.impl.portal.Settings=darkman;gtk
 
 then restart xdg-desktop-portal.service. The file is named after
 $XDG_CURRENT_DESKTOP in lower case; portals.conf(5) describes the format.
+
+GTK3 applications ignore the portal's colour scheme and follow their theme
+name, so a darkman script has to switch that. Upstream's examples cover GNOME
+(gtk3-theme.sh), KDE (kde-gtk-theme.sh) and Xfce (xfce-theme.sh). On an X11
+window manager with no settings daemon, such as i3, GTK3 reads the theme
+over XSETTINGS: run xsettingsd, and have the script write
+
+  Net/ThemeName "Adwaita-dark"
+
+(or "Adwaita") to ~/.config/xsettingsd/xsettingsd.conf and send xsettingsd
+SIGHUP. GTK3 has no built-in theme named Adwaita-dark; gnome-themes-extra
+provides it.
 
 Upstream's example scripts are in /usr/share/doc/darkman/examples/.
 
