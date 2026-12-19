@@ -16,6 +16,7 @@ betterlockscreen
 bluetui
 croc
 d2
+darkman
 difftastic
 emeraldian
 frp

@@ -1,0 +1,49 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/pkg-info.mk
+
+# -buildvcs=false: the builder's clone has a .git and a rebuild from the .dsc
+# does not, so VCS stamping would make the binary depend on which one ran.
+export GOFLAGS := -trimpath -buildvcs=false
+export GOCACHE := $(CURDIR)/.gocache
+export GOPATH := $(CURDIR)/.gopath
+
+%:
+	dh $@
+
+# Upstream's Makefile stamps main.Version from `git describe`, i.e. the tag
+# (v2.3.1), which a source package has no history for; the changelog has it.
+override_dh_auto_build:
+	go build -buildmode=pie -ldflags "-X main.Version=v$(DEB_VERSION_UPSTREAM)" -o darkman ./cmd/darkman
+	./darkman completion bash > darkman.bash
+	./darkman completion zsh > _darkman.zsh
+	./darkman completion fish > darkman.fish
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	go test ./...
+endif
+
+# Upstream's install target also writes an OpenRC script to /etc/user/init.d
+# and the licence to /usr/share/licenses, neither of which Debian uses.
+override_dh_auto_install:
+	install -Dm0755 darkman debian/darkman/usr/bin/darkman
+	install -Dm0644 darkman.bash debian/darkman/usr/share/bash-completion/completions/darkman
+	install -Dm0644 _darkman.zsh debian/darkman/usr/share/zsh/vendor-completions/_darkman
+	install -Dm0644 darkman.fish debian/darkman/usr/share/fish/vendor_completions.d/darkman.fish
+	install -Dm0644 contrib/darkman.service debian/darkman/usr/lib/systemd/user/darkman.service
+	install -Dm0644 -t debian/darkman/usr/share/dbus-1/services \
+		contrib/dbus/nl.whynothugo.darkman.service \
+		contrib/dbus/org.freedesktop.impl.portal.desktop.darkman.service
+	install -Dm0644 contrib/portal/darkman.portal debian/darkman/usr/share/xdg-desktop-portal/portals/darkman.portal
+	install -Dm0644 darkman.desktop debian/darkman/usr/share/applications/darkman.desktop
+
+override_dh_auto_clean:
+	rm -rf $(CURDIR)/.gocache $(CURDIR)/.gopath darkman darkman.bash _darkman.zsh darkman.fish
+
+# dwz has nothing useful to do on Go binaries.
+override_dh_dwz:
+
+# Opt-in, as upstream ships it: the service runs the user's own scripts.
+override_dh_installsystemduser:
+	dh_installsystemduser --no-enable

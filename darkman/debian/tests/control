@@ -1,0 +1,3 @@
+Tests: transitions
+Depends: darkman, dbus-bin, dbus-daemon
+Restrictions: allow-stderr

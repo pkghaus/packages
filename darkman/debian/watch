@@ -1,0 +1,5 @@
+version=4
+# GitLab, and the project's Releases API answers 403, so uscan reads the tags
+# over git. The version group is (\d[^-]*) so a prerelease suffix never wins.
+opts="mode=git, pgpmode=none" \
+  https://gitlab.com/WhyNotHugo/darkman.git refs/tags/v?(\d[^-]*)

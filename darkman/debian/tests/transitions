@@ -1,0 +1,95 @@
+#!/bin/bash
+#
+# darkman on a private session bus: each transition must run the user's hook
+# with the new mode, change the portal's colour scheme and the D-Bus Mode
+# property, and `darkman get` must agree. Both directions, because a darkman
+# stuck in one mode passes any single-direction check that starts there.
+#
+# No location is configured, so automatic transitions are off and only
+# `darkman set` moves the mode; the result does not depend on the time of day.
+
+set -euo pipefail
+
+export WORK="${AUTOPKGTEST_TMP:-$(mktemp -d)}"
+export HOME="$WORK/home" XDG_CONFIG_HOME="$WORK/config" XDG_DATA_HOME="$WORK/data"
+export XDG_CACHE_HOME="$WORK/cache" XDG_STATE_HOME="$WORK/state" XDG_RUNTIME_DIR="$WORK/run"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME/darkman" "$XDG_DATA_HOME/darkman" "$XDG_CACHE_HOME" \
+    "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR"
+chmod 0700 "$XDG_RUNTIME_DIR"
+
+printf 'portal: true\n' > "$XDG_CONFIG_HOME/darkman/config.yaml"
+cat > "$XDG_DATA_HOME/darkman/record.sh" <<'SH'
+#!/bin/sh
+printf '%s\n' "$1" >> "$XDG_STATE_HOME/transitions"
+SH
+chmod +x "$XDG_DATA_HOME/darkman/record.sh"
+
+cat > "$WORK/session.sh" <<'SESSION'
+set -euo pipefail
+
+darkman run > "$WORK/darkman.log" 2>&1 &
+daemon=$!
+trap 'kill "$daemon" 2>/dev/null || true; cat "$WORK/darkman.log" >&2' EXIT
+
+# Ready once it owns its bus names and answers on the control socket.
+for _ in $(seq 100); do
+    darkman get > /dev/null 2>&1 \
+        && dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus \
+            org.freedesktop.DBus.NameHasOwner string:org.freedesktop.impl.portal.desktop.darkman \
+            | grep -q 'boolean true' \
+        && break
+    kill -0 "$daemon" 2>/dev/null || { echo "darkman run exited early" >&2; exit 1; }
+    sleep 0.1
+done
+
+portal() {
+    dbus-send --session --print-reply --dest=org.freedesktop.impl.portal.desktop.darkman \
+        /org/freedesktop/portal/desktop org.freedesktop.impl.portal.Settings.Read \
+        string:org.freedesktop.appearance string:color-scheme \
+        | grep -oE 'uint32 [0-9]+' | cut -d' ' -f2
+}
+
+property() {
+    dbus-send --session --print-reply --dest=nl.whynothugo.darkman /nl/whynothugo/darkman \
+        org.freedesktop.DBus.Properties.Get string:nl.whynothugo.darkman string:Mode \
+        | grep -oE '"(dark|light)"' | tr -d '"'
+}
+
+# With no location and no cached mode, darkman starts in "null" (and runs the
+# hooks with it); a fresh testbed is exactly that case.
+start="$(darkman get)"
+case "$start" in
+    dark)         modes='light dark' ;;
+    light | null) modes='dark light' ;;
+    *) echo "darkman get printed [$start]" >&2; exit 1 ;;
+esac
+
+for mode in $modes; do
+    darkman set "$mode"
+    case "$mode" in dark) want=1 ;; light) want=2 ;; esac
+
+    # Hooks run asynchronously after the transition, so wait for the record.
+    for _ in $(seq 100); do
+        [ "$(tail -n1 "$XDG_STATE_HOME/transitions" 2>/dev/null)" = "$mode" ] && break
+        sleep 0.1
+    done
+    got="$(tail -n1 "$XDG_STATE_HOME/transitions" 2>/dev/null || true)"
+    [ "$got" = "$mode" ] || { echo "hook recorded [$got] after set $mode" >&2; exit 1; }
+    [ "$(darkman get)" = "$mode" ] || { echo "darkman get disagrees after set $mode" >&2; exit 1; }
+    [ "$(portal)" = "$want" ] || { echo "portal color-scheme [$(portal)] after set $mode, want $want" >&2; exit 1; }
+    [ "$(property)" = "$mode" ] || { echo "D-Bus Mode [$(property)] after set $mode" >&2; exit 1; }
+    echo "set $mode: hook, darkman get, portal ($want) and D-Bus Mode agree"
+done
+SESSION
+
+dbus-run-session -- bash "$WORK/session.sh"
+
+# Upstream stamps main.Version with the tag at build time and the source
+# default is 0.0.0-dev, so an unstamped build would still pass everything above.
+want="$(dpkg-query -W -f='${Version}' darkman | sed 's/-[^-]*$//')"
+got="$(darkman --version 2>&1)"
+printf '%s\n' "$got"
+case "$got" in
+    *"v$want"*) ;;
+    *) echo "darkman --version [$got] does not name v$want" >&2; exit 1 ;;
+esac
