@@ -3,6 +3,7 @@
 # DEB_VERSION_UPSTREAM, for the generated man page.
 include /usr/share/dpkg/pkg-info.mk
 
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 include /usr/share/dpkg/buildflags.mk
 
 %:

@@ -3,12 +3,12 @@ Upstream-Name: gotypist
 Source: https://github.com/pb-/gotypist
 
 Files: *
-License: The Unlicense
+License: Unlicense
 
 Files: debian/*
-License: The Unlicense
+License: Unlicense
 
-License: The Unlicense
+License: Unlicense
  This is free and unencumbered software released into the public domain.
 
  Anyone is free to copy, modify, publish, use, compile, sell, or

@@ -3,6 +3,7 @@ Section: devel
 Priority: optional
 Maintainer: pkg.haus archive <archive@pkg.haus>
 Build-Depends:
+ ca-certificates,
  debhelper-compat (= 13),
  golang-go,
  help2man,

@@ -4,6 +4,8 @@
 include /usr/share/dpkg/pkg-info.mk
 
 export GOFLAGS := -trimpath
+# Fetches the Go that go.mod asks for when the suite's own is older.
+export GOTOOLCHAIN := auto
 export GOCACHE := $(CURDIR)/.gocache
 export GOPATH := $(CURDIR)/.gopath
 
@@ -19,6 +21,15 @@ override_dh_auto_test:
 
 override_dh_auto_install:
 	install -Dm0755 fx debian/fx/usr/bin/fx
+	install -d debian/fx/usr/share/bash-completion/completions \
+		debian/fx/usr/share/zsh/vendor-completions \
+		debian/fx/usr/share/fish/vendor_completions.d
+	./fx --comp bash > debian/fx/usr/share/bash-completion/completions/fx
+	./fx --comp zsh > debian/fx/usr/share/zsh/vendor-completions/_fx
+	./fx --comp fish > debian/fx/usr/share/fish/vendor_completions.d/fx.fish
+	grep -q 'complete .*fx' debian/fx/usr/share/bash-completion/completions/fx
+	grep -qx '#compdef fx' debian/fx/usr/share/zsh/vendor-completions/_fx
+	grep -q 'complete .*fx' debian/fx/usr/share/fish/vendor_completions.d/fx.fish
 
 override_dh_auto_clean:
 	rm -rf $(CURDIR)/.gocache $(CURDIR)/.gopath fx

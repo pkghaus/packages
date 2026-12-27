@@ -24,6 +24,15 @@ override_dh_auto_test:
 
 override_dh_auto_install:
 	install -Dm0755 vale debian/vale/usr/bin/vale
+	install -d debian/vale/usr/share/bash-completion/completions \
+		debian/vale/usr/share/zsh/vendor-completions \
+		debian/vale/usr/share/fish/vendor_completions.d
+	./vale completion bash > debian/vale/usr/share/bash-completion/completions/vale
+	./vale completion zsh > debian/vale/usr/share/zsh/vendor-completions/_vale
+	./vale completion fish > debian/vale/usr/share/fish/vendor_completions.d/vale.fish
+	grep -q 'complete .*vale' debian/vale/usr/share/bash-completion/completions/vale
+	grep -qx '#compdef vale' debian/vale/usr/share/zsh/vendor-completions/_vale
+	grep -q 'complete .*vale' debian/vale/usr/share/fish/vendor_completions.d/vale.fish
 
 override_dh_auto_clean:
 	rm -rf $(CURDIR)/.gocache $(CURDIR)/.gopath vale

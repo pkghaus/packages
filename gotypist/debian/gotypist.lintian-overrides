@@ -1,5 +1,7 @@
-# Pure-Go binaries are statically linked by design.
+# A statically linked pure-Go PIE executable, by design. trixie's lintian calls
+# the same condition shared-library-lacks-prerequisites.
 gotypist: statically-linked-binary
+gotypist: shared-library-lacks-prerequisites
 # gotypist opens /dev/tty before it parses arguments, so --help, -h and help
 # all panic rather than print anything. There is no help output to build a page
 # from: what help2man produces is the Go runtime's stack trace. Upstream ships

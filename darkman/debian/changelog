@@ -1,3 +1,12 @@
+darkman (2.3.1-2) unstable; urgency=medium
+
+  * Build-depend on ca-certificates: go fetches modules over HTTPS.
+  * Set GOTOOLCHAIN=auto explicitly; it was already Go's default.
+  * README.Debian: document switching GTK3 on an X11 window manager.
+  * debian/tests: depend on the built package as @.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 darkman (2.3.1-1) unstable; urgency=medium
 
   * Initial release.

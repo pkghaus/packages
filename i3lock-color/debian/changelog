@@ -1,3 +1,10 @@
+i3lock-color (2.13.c.5-7) unstable; urgency=medium
+
+  * debian/watch: name the download after the package.
+  * debian/tests: depend on the built package as @.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 i3lock-color (2.13.c.5-6) unstable; urgency=medium
 
   * Suggest picom, the compositor a translucent --color needs.

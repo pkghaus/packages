@@ -3,6 +3,8 @@
 include /usr/share/dpkg/pkg-info.mk
 
 export GOFLAGS := -trimpath
+# Fetches the Go that go.mod asks for when the suite's own is older.
+export GOTOOLCHAIN := auto
 export GOCACHE := $(CURDIR)/.gocache
 export GOPATH := $(CURDIR)/.gopath
 
