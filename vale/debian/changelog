@@ -1,3 +1,11 @@
+vale (3.33.2-1) unstable; urgency=medium
+
+  * New upstream release
+  * Let go.mod choose the Go toolchain, so a new minimum no longer needs
+    a hand-moved pin.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 09:21:33 +0100
+
 vale (3.33.1-1) unstable; urgency=medium
 
   * New upstream release
