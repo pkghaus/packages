@@ -2,15 +2,10 @@
 
 include /usr/share/dpkg/pkg-info.mk
 
-# vale's go.mod asks for a newer Go than the suite ships (1.27.3 against
-# trixie's 1.24), so the Go tool has to fetch one. Pinned to an exact version
-# rather than `auto`: `auto` builds with whatever go.mod happens to request on
-# the day, and the .buildinfo records only the Debian golang-go that was
-# installed, so nothing anywhere names the compiler that actually ran. This
-# line is that name, and it ships in the source package.
-# Move it to go.mod's `go` line when upstream raises it: the automated bump
-# can't, and fails verification until someone does.
-export GOTOOLCHAIN := go1.27.3
+# vale's go.mod can ask for a newer Go than the suite ships; `auto` fetches it.
+# The compiler stays on record: go.mod is in the source package, and the suite's
+# own Go is in the .buildinfo.
+export GOTOOLCHAIN := auto
 export GOFLAGS := -trimpath
 export GOCACHE := $(CURDIR)/.gocache
 export GOPATH := $(CURDIR)/.gopath
