@@ -1,3 +1,11 @@
+i3-autodisplay (0.6-6) unstable; urgency=medium
+
+  * Set GOTOOLCHAIN=auto explicitly; it was already Go's default.
+  * debian/watch: name the download after the package.
+  * debian/tests: depend on the built package as @.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 i3-autodisplay (0.6-5) unstable; urgency=medium
 
   * Recommend i3-wm: i3-autodisplay asks the i3 binary for its socket and

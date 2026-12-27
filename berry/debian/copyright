@@ -4,13 +4,13 @@ Source: https://github.com/JLErvin/berry
 
 Files: *
 Copyright: (c) 2018 Joshua Ervin
-License: MIT License
+License: Expat
 
 Files: debian/*
 Copyright: 2020-2026 pkg.haus archive <archive@pkg.haus>
-License: MIT License
+License: Expat
 
-License: MIT License
+License: Expat
 
 Copyright (c) 2018 Joshua Ervin
 

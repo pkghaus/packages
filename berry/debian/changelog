@@ -1,3 +1,12 @@
+berry (0.1.13-5) unstable; urgency=medium
+
+  * Add README.Debian, on where the example configuration is.
+  * debian/copyright: use the standard short name for the licence.
+  * debian/watch: name the download after the package.
+  * debian/tests: depend on the built package as @.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 berry (0.1.13-4) unstable; urgency=high
 
   * Report the packaged version. berry's configure takes it from git describe

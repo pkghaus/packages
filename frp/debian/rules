@@ -33,6 +33,21 @@ override_dh_auto_test:
 override_dh_auto_install:
 	install -Dm0755 frpc debian/frp/usr/bin/frpc
 	install -Dm0755 frps debian/frp/usr/bin/frps
+	install -d debian/frp/usr/share/bash-completion/completions \
+		debian/frp/usr/share/zsh/vendor-completions \
+		debian/frp/usr/share/fish/vendor_completions.d
+	./frpc completion bash > debian/frp/usr/share/bash-completion/completions/frpc
+	./frpc completion zsh > debian/frp/usr/share/zsh/vendor-completions/_frpc
+	./frpc completion fish > debian/frp/usr/share/fish/vendor_completions.d/frpc.fish
+	grep -q 'complete .*frpc' debian/frp/usr/share/bash-completion/completions/frpc
+	grep -qx '#compdef frpc' debian/frp/usr/share/zsh/vendor-completions/_frpc
+	grep -q 'complete .*frpc' debian/frp/usr/share/fish/vendor_completions.d/frpc.fish
+	./frps completion bash > debian/frp/usr/share/bash-completion/completions/frps
+	./frps completion zsh > debian/frp/usr/share/zsh/vendor-completions/_frps
+	./frps completion fish > debian/frp/usr/share/fish/vendor_completions.d/frps.fish
+	grep -q 'complete .*frps' debian/frp/usr/share/bash-completion/completions/frps
+	grep -qx '#compdef frps' debian/frp/usr/share/zsh/vendor-completions/_frps
+	grep -q 'complete .*frps' debian/frp/usr/share/fish/vendor_completions.d/frps.fish
 
 override_dh_auto_clean:
 	rm -rf $(CURDIR)/.gocache $(CURDIR)/.gopath frpc frps

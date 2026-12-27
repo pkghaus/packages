@@ -1,3 +1,3 @@
 Tests: resolve-paths
-Depends: superfile
+Depends: @
 Restrictions: allow-stderr

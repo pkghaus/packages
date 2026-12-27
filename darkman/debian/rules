@@ -2,6 +2,8 @@
 
 include /usr/share/dpkg/pkg-info.mk
 
+# Fetches the Go that go.mod asks for when the suite's own is older.
+export GOTOOLCHAIN := auto
 # -buildvcs=false: the builder's clone has a .git and a rebuild from the .dsc
 # does not, so VCS stamping would make the binary depend on which one ran.
 export GOFLAGS := -trimpath -buildvcs=false

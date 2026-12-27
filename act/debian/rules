@@ -25,6 +25,15 @@ override_dh_auto_test:
 
 override_dh_auto_install:
 	install -Dm0755 act debian/act/usr/bin/act
+	install -d debian/act/usr/share/bash-completion/completions \
+		debian/act/usr/share/zsh/vendor-completions \
+		debian/act/usr/share/fish/vendor_completions.d
+	./act completion bash > debian/act/usr/share/bash-completion/completions/act
+	./act completion zsh > debian/act/usr/share/zsh/vendor-completions/_act
+	./act completion fish > debian/act/usr/share/fish/vendor_completions.d/act.fish
+	grep -q 'complete .*act' debian/act/usr/share/bash-completion/completions/act
+	grep -qx '#compdef act' debian/act/usr/share/zsh/vendor-completions/_act
+	grep -q 'complete .*act' debian/act/usr/share/fish/vendor_completions.d/act.fish
 
 override_dh_auto_clean:
 	rm -rf $(CURDIR)/.gocache $(CURDIR)/.gopath act

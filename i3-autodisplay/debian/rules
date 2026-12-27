@@ -9,6 +9,8 @@ include /usr/share/dpkg/pkg-info.mk
 # rebuild anywhere else produces different bytes, which reprotest's build_path
 # variation catches and a fixed-path rebuild does not.
 export GOFLAGS := -mod=vendor -trimpath
+# Fetches the Go that go.mod asks for when the suite's own is older.
+export GOTOOLCHAIN := auto
 export GOCACHE := $(CURDIR)/.gocache
 
 %:

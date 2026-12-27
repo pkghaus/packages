@@ -1,3 +1,3 @@
 Tests: lint-workflow
-Depends: actionlint
+Depends: @
 Restrictions: allow-stderr
