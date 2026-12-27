@@ -1,3 +1,16 @@
+lychee (0.24.2-4) unstable; urgency=medium
+
+  * Ship bash, zsh and fish completions.
+  * Add a man page, generated from the program's --help.
+  * Ship the example configuration, and README.Debian to point at it.
+  * Build with --locked, so a stale Cargo.lock fails instead of resolving
+    new versions.
+  * debian/copyright: use the standard short name for the licence.
+  * debian/watch: name the download after the package.
+  * debian/tests: depend on the built package as @.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 lychee (0.24.2-3) unstable; urgency=medium
 
   * Pin the Rust toolchain to 1.98.0. Upstream's rust-toolchain.toml says

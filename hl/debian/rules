@@ -57,7 +57,7 @@ execute_before_dh_auto_build:
 		grep -q 'fn fetch_and_hash_url' build.rs
 
 override_dh_auto_build:
-	cargo build --release
+	cargo build --release --locked
 	# The version comes from CARGO_PKG_VERSION for a stable release (build.rs
 	# only consults git for pre-release versions), but assert it rather than
 	# reason about it: a wrong version string is exactly what shipped in berry,

@@ -42,7 +42,7 @@ override_dh_auto_clean:
 	rm -rf $(CURDIR)/.cargo
 
 override_dh_auto_build:
-	cargo build --release
+	cargo build --release --locked
 
 override_dh_auto_install:
 	install -Dm0755 target/release/kudu debian/kudu/usr/bin/kudu

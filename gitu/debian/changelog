@@ -1,3 +1,13 @@
+gitu (0.44.0-2) unstable; urgency=medium
+
+  * Ship bash, zsh and fish completions.
+  * Build with --locked, so a stale Cargo.lock fails instead of resolving
+    new versions.
+  * debian/copyright: use the standard short name for the licence.
+  * debian/watch: name the download after the package.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 gitu (0.44.0-1) unstable; urgency=medium
 
   * New upstream release

@@ -1,3 +1,13 @@
+impala (0.9.0-2) unstable; urgency=medium
+
+  * Add a man page, generated from the program's --help.
+  * Build with --locked, so a stale Cargo.lock fails instead of resolving
+    new versions.
+  * Build-depend on ca-certificates: rustup fetches the toolchain over HTTPS.
+  * debian/watch: name the download after the package.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 impala (0.9.0-1) unstable; urgency=medium
 
   * Initial release.

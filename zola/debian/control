@@ -17,6 +17,7 @@ Depends:
  ca-certificates,
  ${misc:Depends},
  ${shlibs:Depends},
+Suggests: xdg-utils
 Description: fast static site generator in a single binary
  Zola is a static site generator (SSG), similar to Hugo, Pelican, and Jekyll
  (for a comprehensive list of SSGs, please see Jamstack). It is written in

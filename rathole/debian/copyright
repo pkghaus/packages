@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: rathole
-Source: https://github.com/rapiz1/rathole
+Source: https://github.com/rathole-org/rathole
 
 Files: *
 Copyright: rapiz1 and the rathole contributors

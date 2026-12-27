@@ -1,3 +1,13 @@
+zola (0.23.6-5) unstable; urgency=medium
+
+  * Build with --locked, so a stale Cargo.lock fails instead of resolving
+    new versions.
+  * Suggest xdg-utils, which zola serve --open uses.
+  * debian/watch: name the download after the package.
+  * debian/tests: depend on the built package as @.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 zola (0.23.6-4) unstable; urgency=medium
 
   * Build exr at opt-level 1, which restores reproducibility on arm64. The

@@ -24,7 +24,7 @@ export CARGO_HOME := $(CURDIR)/.cargo
 # rustc is not a Debian package and so is not in .buildinfo's
 # Installed-Build-Depends; pinning it here puts the name in debian/rules, which
 # ships inside the source package, so a rebuild resolves the same compiler the
-# original did. Same reasoning as vale's GOTOOLCHAIN pin. Move it with each
+# original did. Move it with each
 # upstream bump.
 #
 # Unlike the other Rust packages here, upstream ships a rust-toolchain.toml, and
@@ -54,12 +54,16 @@ export VERGEN_GIT_DESCRIBE := v$(DEB_VERSION_UPSTREAM)
 %:
 	dh $@
 
+# Upstream ships a Makefile, so dh would run its cargo test target. Function is
+# covered by debian/tests, as in the other Rust packages here.
+override_dh_auto_test:
+
 override_dh_auto_clean:
 	cargo clean
 	rm -rf $(CURDIR)/.cargo
 
 override_dh_auto_build:
-	cargo build --release
+	cargo build --release --locked
 
 override_dh_auto_install:
 	install -Dm0755 target/release/viddy debian/viddy/usr/bin/viddy

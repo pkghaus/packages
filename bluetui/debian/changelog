@@ -1,3 +1,11 @@
+bluetui (0.8.3-2) unstable; urgency=medium
+
+  * Build with --locked, so a stale Cargo.lock fails instead of resolving
+    new versions.
+  * debian/watch: name the download after the package.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 bluetui (0.8.3-1) unstable; urgency=medium
 
   * New upstream release
