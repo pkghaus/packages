@@ -4,12 +4,12 @@ Source: https://github.com/rust-man-org/rustman
 
 Files: *
 Copyright: 2026 Animesh Chaudhri
-License: MIT
+License: Expat
 
 Files: assets/fonts/lucide.ttf
 Copyright: 2026 Lucide Icons and Contributors
            2013-present Cole Bemis
-License: ISC and MIT
+License: ISC and Expat
 Comment: The icons Lucide derived from Feather are MIT; the rest are ISC.
 
 Files: assets/fonts/NotoSans-*.ttf
@@ -26,9 +26,9 @@ Comment: Not listed in upstream's assets/fonts/LICENSE; taken from the font's
 
 Files: debian/*
 Copyright: 2026 pkg.haus archive <archive@pkg.haus>
-License: MIT
+License: Expat
 
-License: MIT
+License: Expat
  Permission is hereby granted, free of charge, to any person obtaining a copy
  of this software and associated documentation files (the "Software"), to deal
  in the Software without restriction, including without limitation the rights

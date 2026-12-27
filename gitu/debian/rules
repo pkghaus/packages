@@ -29,7 +29,7 @@ override_dh_auto_clean:
 	rm -rf $(CURDIR)/.cargo
 
 override_dh_auto_build:
-	cargo build --release
+	cargo build --release --locked
 	# gitu prints its version from git_version!(cargo_suffix = ""), which reads
 	# git describe at COMPILE time. The source package has no .git, so this
 	# falls back to the Cargo.toml version -- upstream added that fallback
@@ -38,10 +38,6 @@ override_dh_auto_build:
 	# vegeta, and the failure is silent in all four cases.
 	@echo "gitu reports: $$(./target/release/gitu --version)"
 	./target/release/gitu --version | grep -qF '$(DEB_VERSION_UPSTREAM)'
-	# No completions are generated: v0.43.0 has no subcommand for them. The
-	# `gitu completion <shell>` interface exists on master and was added AFTER
-	# this release, so reading the default branch says the opposite of what the
-	# tag we build actually supports. Revisit at the bump that first ships it.
 
 # Upstream ships a Makefile, so dh runs `make test`, which is the insta
 # snapshot suite and needs cargo-insta -- a dev tool the archive does not carry.
@@ -51,6 +47,15 @@ override_dh_auto_test:
 
 override_dh_auto_install:
 	install -Dm0755 target/release/gitu debian/gitu/usr/bin/gitu
+	install -d debian/gitu/usr/share/bash-completion/completions \
+		debian/gitu/usr/share/zsh/vendor-completions \
+		debian/gitu/usr/share/fish/vendor_completions.d
+	./target/release/gitu completion bash > debian/gitu/usr/share/bash-completion/completions/gitu
+	./target/release/gitu completion zsh > debian/gitu/usr/share/zsh/vendor-completions/_gitu
+	./target/release/gitu completion fish > debian/gitu/usr/share/fish/vendor_completions.d/gitu.fish
+	grep -q 'complete .*gitu' debian/gitu/usr/share/bash-completion/completions/gitu
+	grep -qx '#compdef gitu' debian/gitu/usr/share/zsh/vendor-completions/_gitu
+	grep -q 'complete .*gitu' debian/gitu/usr/share/fish/vendor_completions.d/gitu.fish
 
 # Upstream ships no man page, so one is generated from the program's own --help
 # rather than written here. That invents nothing, and a renamed option changes

@@ -76,12 +76,12 @@ execute_before_dh_auto_build:
 	! grep -qF 'rev-parse' build.rs
 
 override_dh_auto_build:
-	cargo build --release -p i3status-rs
+	cargo build --release --locked -p i3status-rs
 	# Upstream generates its own man page rather than shipping one. It writes
 	# to man/i3status-rs.1 relative to the workspace root. Spelled out rather
 	# than as `cargo xtask`, which is an alias in upstream's .cargo/config.toml:
 	# the explicit form cannot break if that file moves or the alias is renamed.
-	cargo run --quiet --release --package xtask -- generate-manpage
+	cargo run --quiet --release --locked --package xtask -- generate-manpage
 	test -s man/i3status-rs.1
 	# The generated page is 122 tbl tables deep (one per block's option list)
 	# and declares no preprocessor, so man renders every one of them as garbage.

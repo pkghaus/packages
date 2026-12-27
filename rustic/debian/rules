@@ -27,7 +27,7 @@ export CARGO_HOME := $(CURDIR)/.cargo
 # .buildinfo records the Debian packages that were installed, and rustc is not
 # one of them. Pinning it here puts the name in debian/rules, which ships inside
 # the source package, so a rebuild resolves the same compiler the original did.
-# Same reasoning as vale's GOTOOLCHAIN pin. Move it with each upstream bump.
+# Move it with each upstream bump.
 export RUSTUP_TOOLCHAIN := 1.98.0
 
 %:
@@ -39,7 +39,7 @@ override_dh_auto_clean:
 	rm -rf completions
 
 override_dh_auto_build:
-	cargo build --release
+	cargo build --release --locked
 
 execute_after_dh_auto_build:
 	mkdir -p completions

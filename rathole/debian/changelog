@@ -1,3 +1,11 @@
+rathole (0.5.0-5) unstable; urgency=medium
+
+  * Upstream moved to github.com/rathole-org/rathole.
+  * debian/watch: name the download after the package.
+  * debian/tests: depend on the built package as @.
+
+ -- pkg.haus archive <archive@pkg.haus>  Sun, 27 Dec 2026 10:53:06 +0100
+
 rathole (0.5.0-4) unstable; urgency=medium
 
   * Suggest ca-certificates, for the TLS transport without a trusted_root,

@@ -25,7 +25,7 @@ export CARGO_HOME := $(CURDIR)/.cargo
 # rustc is not a Debian package and so is not in .buildinfo's
 # Installed-Build-Depends; pinning it here puts the name in debian/rules, which
 # ships inside the source package, so a rebuild resolves the same compiler the
-# original did. Same reasoning as vale's GOTOOLCHAIN pin. Move it with each
+# original did. Move it with each
 # upstream bump.
 #
 # Unlike the other Rust packages here, upstream ships a rust-toolchain.toml, and
@@ -49,10 +49,19 @@ override_dh_auto_clean:
 	rm -rf $(CURDIR)/.cargo
 
 override_dh_auto_build:
-	cargo build --release -p lychee
+	cargo build --release --locked -p lychee
 
 override_dh_auto_install:
 	install -Dm0755 target/release/lychee debian/lychee/usr/bin/lychee
+	install -d debian/lychee/usr/share/bash-completion/completions \
+		debian/lychee/usr/share/zsh/vendor-completions \
+		debian/lychee/usr/share/fish/vendor_completions.d
+	./target/release/lychee --generate complete-bash > debian/lychee/usr/share/bash-completion/completions/lychee
+	./target/release/lychee --generate complete-zsh > debian/lychee/usr/share/zsh/vendor-completions/_lychee
+	./target/release/lychee --generate complete-fish > debian/lychee/usr/share/fish/vendor_completions.d/lychee.fish
+	grep -q 'complete .*lychee' debian/lychee/usr/share/bash-completion/completions/lychee
+	grep -qx '#compdef lychee' debian/lychee/usr/share/zsh/vendor-completions/_lychee
+	grep -q 'complete .*lychee' debian/lychee/usr/share/fish/vendor_completions.d/lychee.fish
 
 # Upstream ships no man page, so one is generated from the program's own --help
 # rather than written here. That invents nothing, and a renamed option changes

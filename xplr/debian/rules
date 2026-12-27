@@ -47,7 +47,7 @@ override_dh_auto_clean:
 # the build needs a C compiler but no lua development package, and the result
 # depends on nothing outside the source tree.
 override_dh_auto_build:
-	cargo build --release
+	cargo build --release --locked
 	# Assert -rdynamic survived, because a silent drop is invisible until a
 	# user's Lua configuration fails to resolve a symbol at runtime. Without it
 	# the dynamic symbol table carries only imports; with it the executable

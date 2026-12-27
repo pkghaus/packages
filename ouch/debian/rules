@@ -36,10 +36,12 @@ override_dh_auto_clean:
 # Upstream tagged 0.8.1 before bumping Cargo.toml, so the tagged tree still
 # says 0.8.0 and Rust bakes CARGO_PKG_VERSION in at compile time. Their own
 # release asset was built after the bump and reports 0.8.1. Confine the edit
-# to the [package] section so dependency versions are untouched.
+# to the [package] section so dependency versions are untouched. Cargo.lock
+# gets the same version, or --locked refuses it.
 override_dh_auto_build:
 	sed -i '/^\[package\]/,/^\[/ s/^version = .*/version = "$(DEB_VERSION_UPSTREAM)"/' Cargo.toml
-	cargo build --release
+	sed -i '/^name = "ouch"$$/{n;s/^version = .*/version = "$(DEB_VERSION_UPSTREAM)"/}' Cargo.lock
+	cargo build --release --locked
 
 override_dh_auto_install:
 	install -Dm0755 target/release/ouch debian/ouch/usr/bin/ouch
