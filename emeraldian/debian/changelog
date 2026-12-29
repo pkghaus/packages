@@ -1,3 +1,9 @@
+emeraldian (0.10.6-1) unstable; urgency=medium
+
+  * New upstream release
+
+ -- pkg.haus archive <archive@pkg.haus>  Tue, 29 Dec 2026 20:08:29 +0000
+
 emeraldian (0.10.4-2) unstable; urgency=medium
 
   * debian/watch: name the download after the package.
