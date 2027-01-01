@@ -1,3 +1,9 @@
+rustman (0.4.2-1) unstable; urgency=medium
+
+  * New upstream release
+
+ -- pkg.haus archive <archive@pkg.haus>  Fri, 01 Jan 2027 19:59:40 +0000
+
 rustman (0.4.1~dev.54-2) unstable; urgency=medium
 
   * debian/copyright: use the standard short name for the licence.
