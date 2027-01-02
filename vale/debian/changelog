@@ -1,3 +1,9 @@
+vale (3.34.0-1) unstable; urgency=medium
+
+  * New upstream release
+
+ -- pkg.haus archive <archive@pkg.haus>  Sat, 02 Jan 2027 06:07:36 +0000
+
 vale (3.33.2-2) unstable; urgency=medium
 
   * Ship bash, zsh and fish completions.
